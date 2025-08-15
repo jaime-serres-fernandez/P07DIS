@@ -1,0 +1,54 @@
+name: Evaluación automática DIS P7
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Corretto)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+
+      - name: Build with Maven
+        run: mvn -q -DskipTests package
+
+      - name: Launch app
+        run: |
+          nohup mvn -q spring-boot:run > server.log 2>&1 &
+          echo $! > app.pid
+          # darle un respiro al arranque
+          sleep 15
+          tail -n 100 server.log || true
+
+      - name: Install Python deps
+        run: python3 -m pip install --upgrade pip requests
+
+      - name: Run grader (students + subjects)
+        env:
+          P7_BASE_URL: http://localhost:8080
+        run: python3 grades/p7.py
+
+      - name: Stop app
+        if: always()
+        run: |
+          if [ -f app.pid ]; then
+            kill -9 $(cat app.pid) || true
+          fi
+          pkill -f 'spring-boot:run' || true
+
+      - name: Upload artifacts (logs + grade CSV)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p7-artifacts
+          path: |
+            server.log
+            grades/result_p7.csv
