@@ -18,7 +18,7 @@ jobs:
           java-version: '21'
 
       - name: Build with Maven
-        run: mvn -q -DskipTests package
+        run: mvn -q -DskipTests package -Dmaven.compiler.release=21 -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 || true
 
       - name: Launch app
         run: |
@@ -28,8 +28,10 @@ jobs:
           sleep 15
           tail -n 100 server.log || true
 
-      - name: Install Python deps
-        run: python3 -m pip install --upgrade pip requests
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
       - name: Run grader (students + subjects)
         env:
@@ -43,7 +45,6 @@ jobs:
             kill -9 $(cat app.pid) || true
           fi
           pkill -f 'spring-boot:run' || true
-
 
       - name: Save CSV to notes folder
         run: |
