@@ -26,7 +26,7 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getById(@PathVariable int id) {
+    public ResponseEntity<Student> getById(@PathVariable("id") int id) {
         Student s = service.getById(id);
         if (s == null) throw new NotFoundException("Student with id " + id + " not found");
         return ResponseEntity.ok(s);
@@ -45,7 +45,7 @@ public class StudentController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable int id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") int id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

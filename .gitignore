@@ -1,0 +1,7 @@
+.idea/
+.classpath
+.project
+.settings/
+target/
+!/target/site/jacoco/jacoco.csv
+*.iml
