@@ -1,10 +1,11 @@
-# P7 · Microservicio REST con Spring Boot (Students)
+# P7 · Microservicio REST con Spring Boot (Students & Subjects & Enrollments)
 
 ## ¿Qué vas a aprender?
 - Crear un **microservicio REST** con **Spring Boot** + **Maven**.
-- Implementar un **CRUD** de `Students` con endpoints HTTP.
-- Persistir datos en un **archivo JSON** (lo trabajaste en P5).
+- Implementar **CRUDs** de `Students`, `Subjects` y `Enrollments` con endpoints HTTP.
+- Persistir datos en **archivos JSON** (lo trabajaste en P5).
 - Probar tu API con Thunder Client.
+- Aplicar **Git Flow** en el desarrollo de funcionalidades.
 
 
 ---
@@ -104,24 +105,63 @@ La API expone `http://localhost:8080/api/students`.
 
 ---
 
-## 4) Qué se evalúa (rubrica mínima del checker)
-- **Arranque** del servicio (endpoint `/api/students` responde 200).
-- **GET all** retorna un array JSON.
-- **POST** crea un estudiante (201) y **persiste** en el archivo.
-- **GET by id** devuelve el creado (200).
-- **PUT** actualiza (200).
-- **DELETE** elimina (204) y queda reflejado en el JSON.
+## 4) Git Flow - Metodología de Desarrollo
+
+Esta práctica debe realizarse utilizando **Git Flow** para organizar el desarrollo en features. Deberás crear y desarrollar las siguientes **features**:
+
+### Features de la PARTE 1 (Guiada - Students & Subjects):
+1. **feature/students-crud** - Implementar y completar el CRUD de Students
+2. **feature/subjects-model-repository** - Crear modelo Subject y repository  
+3. **feature/subjects-service-controller** - Implementar service y controller de Subjects
+
+### Features de la PARTE 2 (Independiente - Enrollments):
+4. **feature/enrollments-model** - Crear modelo Enrollment y validaciones
+5. **feature/enrollments-crud** - Implementar CRUD completo de Enrollments  
+6. **feature/enrollments-business-logic** - Añadir lógica de negocio (límites, validaciones extra)
+
+**Proceso Git Flow:**
+- Crea cada feature desde `develop`
+- Desarrolla completamente la funcionalidad en la rama feature
+- Haz merge a `develop` cuando esté terminada
+- Al final, merge `develop` a `master`
+
+> **Nota:** No es necesario que incluyas los comandos Git en la entrega, pero sí debes seguir esta estructura de branches y commits organizados.
 
 ---
 
-## 5) Tips
+## 5) Qué se evalúa (rubrica completa)
+
+### Parte 1 - Funcionalidad Base (2.7/10):
+- **CRUD Students**: GET all, POST create, GET by id, PUT update, DELETE.
+- **CRUD Subjects**: GET all, POST create, GET by id, PUT update, DELETE.
+- **Persistencia** en archivos JSON correcta.
+
+### Git Flow (2.6/10):
+- Estructura de branches correcta (features individuales).(RECUERDA git flow feature publish antes de finish)
+- Commits organizados y descriptivos.
+- Merge correcto de features a develop y develop a master.
+
+### Parte 2 - Funcionalidad Ampliada (2.7/10):
+- **CRUD Enrollments** completo y funcional.
+- **Lógica de negocio** implementada correctamente.
+- **Validaciones** y manejo de errores apropiado.
+
+### Evidencias Thunder Client (2.0/10):
+- **5 capturas específicas** de Thunder Client funcionando en VS Code.
+- **Nombres exactos** requeridos (case sensitive).
+- **Ubicación**: Carpeta `evidencias/` del repositorio.
+- **⚠️ Sin evidencias = máximo 8/10 en la práctica**
+
+---
+
+## 6) Tips
 - Si el puerto 8080 está ocupado, cambia `server.port` en `application.properties` **y** ajusta `BASE_URL` en `grades/p7.py`.
 - Si usas Windows, evita rutas con espacios en el path del repo.
 - Usa Thunder Client o Postman para probar más cómodo.
 
 ---
 
-# P7 · Ampliación: API de **Subjects** (Asignaturas) — Guía para el Alumno (esto es lo que tienes que completar para aprobar esta práctica)
+# PARTE 1: API de **Subjects** (Asignaturas) — Guía para el Alumno
 
 
 ## 0) Requisitos y punto de partida
@@ -456,4 +496,230 @@ public ResponseEntity<ApiError> handleNoSuch(NoSuchElementException ex) {
 - **¿Puedo reutilizar clases de Students?** Sí: patrón y estructura son los mismos.
 
 ¡A por ello! 🚀
+
+---
+
+# PARTE 2: API de **Enrollments** (Matrículas) — Desarrollo Independiente
+
+> **⚠️ ATENCIÓN:** Esta parte debes desarrollarla **TÚ SOLO**, sin código guía completo. Solo tienes las especificaciones y algunos tips. ¡Es tu momento de demostrar lo aprendido!
+
+## Objetivos de aprendizaje
+- Aplicar los patrones aprendidos en Students/Subjects a una nueva entidad.
+- Implementar **relaciones** entre entidades (Student ↔ Subject).
+- Añadir **lógica de negocio** más compleja.
+- Desarrollar de forma **autónoma** siguiendo especificaciones.
+
+---
+
+## Especificaciones del modelo `Enrollment`
+
+### Campos requeridos:
+- `id` (Integer): Identificador único de la matrícula
+- `studentId` (Integer): ID del estudiante matriculado
+- `subjectId` (Integer): ID de la asignatura  
+- `enrollmentDate` (LocalDate): Fecha de matrícula
+- `grade` (Double, opcional): Nota final (0.0 - 10.0, puede ser null)
+- `status` (String): Estado de la matrícula ("ACTIVE", "COMPLETED", "DROPPED")
+
+### Validaciones requeridas:
+- `id`, `studentId`, `subjectId` son obligatorios (`@NotNull`)
+- `enrollmentDate` obligatoria y no puede ser futura
+- `grade` si está presente debe estar entre 0.0 y 10.0
+- `status` debe ser uno de los valores permitidos
+- **Regla de negocio**: No puede haber matrículas duplicadas (mismo student + subject)
+
+---
+
+## Endpoints requeridos
+
+```
+GET    /api/enrollments              → Lista todas las matrículas
+GET    /api/enrollments/{id}         → Obtiene una matrícula por ID
+POST   /api/enrollments              → Crea nueva matrícula
+PUT    /api/enrollments/{id}         → Actualiza matrícula
+DELETE /api/enrollments/{id}         → Elimina matrícula
+
+GET    /api/enrollments/student/{studentId}  → Matrículas de un estudiante
+GET    /api/enrollments/subject/{subjectId}  → Matrículas de una asignatura
+PUT    /api/enrollments/{id}/grade   → Actualiza solo la nota (body: {"grade": 8.5})
+```
+
+---
+
+## Funcionalidades extra requeridas
+
+### 1. Validación de existencia
+- Al crear/actualizar un `Enrollment`, verificar que `studentId` y `subjectId` existen en sus respectivos repositorios.
+- Si no existen, devolver error 400 con mensaje claro.
+
+### 2. Prevención de duplicados
+- No permitir matricular el mismo estudiante en la misma asignatura dos veces.
+- Si ya existe, devolver error 409 (Conflict) con mensaje descriptivo.
+
+### 3. Endpoint de estadísticas (opcional pero recomendado)
+```
+GET /api/enrollments/stats → {
+  "totalEnrollments": 150,
+  "activeEnrollments": 120,
+  "completedEnrollments": 25,
+  "averageGrade": 7.2
+}
+```
+
+---
+
+## Estructura de archivos a crear
+
+```
+src/main/java/com/ufv/dis/p7/
+├── model/Enrollment.java
+├── repository/EnrollmentFileRepository.java  
+├── service/EnrollmentService.java
+└── controller/EnrollmentController.java
+
+data/enrollments.json  (crear con datos de ejemplo)
+```
+
+---
+
+## Tips de implementación
+
+### Datos de ejemplo para `data/enrollments.json`:
+```json
+[
+  {
+    "id": 1,
+    "studentId": 1,
+    "subjectId": 1, 
+    "enrollmentDate": "2024-09-01",
+    "grade": null,
+    "status": "ACTIVE"
+  },
+  {
+    "id": 2,
+    "studentId": 1,
+    "subjectId": 2,
+    "enrollmentDate": "2024-09-01", 
+    "grade": 8.5,
+    "status": "COMPLETED"
+  }
+]
+```
+
+### Configuración en `application.properties`:
+```properties
+dis.enrollments.file=./data/enrollments.json
+```
+
+### Validaciones con Jakarta:
+- `@NotNull`, `@PastOrPresent`, `@DecimalMin`, `@DecimalMax`
+- `@Pattern` para validar el status
+- Validación custom para prevenir duplicados (implementar en el service)
+
+### Manejo de fechas:
+- Usa `LocalDate` para `enrollmentDate`
+- Jackson lo serializa automáticamente como "2024-09-01"
+
+---
+
+## Testing con Thunder Client
+
+### Casos de prueba obligatorios:
+1. **Crear matrícula válida** → 201
+2. **Crear matrícula con student inexistente** → 400  
+3. **Crear matrícula duplicada** → 409
+4. **Listar matrículas de un estudiante** → 200 con array
+5. **Actualizar solo la nota** → 200
+6. **Obtener estadísticas** → 200 con JSON de stats
+
+---
+
+## Criterios de evaluación específicos
+
+- [ ] **Modelo** `Enrollment` con todas las validaciones
+- [ ] **Repository** funcional con persistencia JSON
+- [ ] **Service** con lógica de negocio (validaciones de existencia y duplicados)
+- [ ] **Controller** con todos los endpoints especificados
+- [ ] **Manejo de errores** apropiado (400, 404, 409)
+- [ ] **Endpoints extra** (by student, by subject, update grade)
+- [ ] **Datos de prueba** funcionando correctamente
+
+---
+
+## 🚨 Importante
+- **NO hay código de referencia completo** para esta parte
+- Debes **adaptar** los patrones de Students/Subjects
+- **Piensa** en las validaciones de negocio necesarias
+- **Prueba** exhaustivamente con Thunder Client
+- **Organiza** tu código siguiendo las mismas convenciones
+
+## 💡 ¿Atascado?
+1. Revisa cómo está implementado `StudentFileRepository` 
+2. Observa el patrón del `StudentController`
+3. Analiza las validaciones del modelo `Student`
+4. Reutiliza el `GlobalExceptionHandler` existente
+
+---
+
+**¡Es tu momento de brillar como desarrollador!** 🌟
+
+---
+
+# EVIDENCIAS: Capturas de Thunder Client (2.0/10)
+
+## 📸 Requisitos de Evidencias
+
+Para obtener la **máxima calificación (10/10)**, debes incluir **capturas de pantalla** que demuestren el funcionamiento de tu API con **Thunder Client** en Visual Studio Code.
+
+### Capturas Requeridas
+
+Debes subir **5 capturas específicas** a la carpeta `evidencias/` con estos nombres **EXACTOS** (case sensitive):
+
+1. **`ThunderClient_GET_Students.png`** o **`.jpg`**
+   - Captura de `GET /api/students` mostrando lista de estudiantes
+   - Debe verse la URL, el método GET, y la respuesta JSON con array de estudiantes
+
+2. **`ThunderClient_POST_Students.png`** o **`.jpg`**
+   - Captura de `POST /api/students` creando un nuevo estudiante
+   - Debe verse el body JSON en Thunder Client y respuesta 201 Created
+
+3. **`ThunderClient_GET_Subjects.png`** o **`.jpg`**
+   - Captura de `GET /api/subjects` mostrando lista de asignaturas
+   - Debe verse la respuesta JSON con array de subjects
+
+4. **`ThunderClient_POST_Enrollments.png`** o **`.jpg`**
+   - Captura de `POST /api/enrollments` creando una nueva matrícula
+   - Debe verse el body JSON y respuesta 201 Created
+
+5. **`ThunderClient_GET_Enrollments_Student.png`** o **`.jpg`**
+   - Captura de `GET /api/enrollments/student/{id}` mostrando matrículas de un estudiante
+   - Debe verse la URL con ID específico y respuesta JSON
+
+### 📋 Checklist de Evidencias
+
+- [ ] Las 5 capturas están en la carpeta `evidencias/`
+- [ ] Los nombres son **exactamente** los especificados (case sensitive)
+- [ ] Formato `.png` o `.jpg`
+- [ ] Se ve claramente **Thunder Client** en **Visual Studio Code**
+- [ ] Cada captura muestra la **URL**, **método HTTP**, y **respuesta**
+- [ ] Las respuestas muestran **datos reales** de tu API funcionando
+
+### ⚠️ Importante
+
+- **Nombres incorrectos = 0 puntos** en evidencias
+- Las capturas deben mostrar **tu API funcionando realmente**
+- Se revisarán manualmente para verificar autenticidad
+- Deben tomarse en **Visual Studio Code** con **Thunder Client**
+
+### 💡 Tips para las Capturas
+
+1. **Asegúrate** de que se vea la interfaz completa de Thunder Client
+2. **Incluye** tanto la petición (URL, método, body) como la respuesta
+3. **Usa datos realistas** en tus pruebas
+4. **Verifica** que los códigos de estado sean correctos (200, 201, etc.)
+5. **Guarda** las capturas con la **resolución adecuada** (legibles)
+
+---
+
+**¡Las evidencias son clave para demostrar que tu API funciona correctamente!** 📋✅
 

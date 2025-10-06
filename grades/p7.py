@@ -6,6 +6,7 @@ from typing import List, Tuple, Optional
 BASE_URL = os.environ.get("P7_BASE_URL", "http://localhost:8080")
 API_STUDENTS = f"{BASE_URL}/api/students"
 API_SUBJECTS = f"{BASE_URL}/api/subjects"
+API_ENROLLMENTS = f"{BASE_URL}/api/enrollments"
 WAIT_TIMEOUT = 30  # segundos para esperar que levante el servicio
 
 # ----------------- Dependencia opcional -----------------
@@ -70,7 +71,7 @@ def test_students(checks: List[Tuple[str, float, int]]):
             ok = 1 if (r.status_code == 200 and isinstance(r.json(), list)) else 0
         except Exception:
             ok = 0
-    checks.append(("students_get_all_200", 2.0, ok))
+    checks.append(("students_get_all_200", 0.53, ok))
 
     # 2) POST create -> 201
     ok = 0
@@ -81,7 +82,7 @@ def test_students(checks: List[Tuple[str, float, int]]):
             ok = 1 if r.status_code == 201 else 0
         except Exception:
             ok = 0
-    checks.append(("students_post_201", 2.0, ok))
+    checks.append(("students_post_201", 0.53, ok))
 
     # 3) GET by id -> 200 y mismo id
     ok = 0
@@ -91,7 +92,7 @@ def test_students(checks: List[Tuple[str, float, int]]):
             ok = 1 if (r.status_code == 200 and (r.json() or {}).get("id") == sid) else 0
         except Exception:
             ok = 0
-    checks.append(("students_get_id_200", 2.0, ok))
+    checks.append(("students_get_id_200", 0.53, ok))
 
     # 4) PUT update -> 200 y nombre actualizado
     ok = 0
@@ -102,7 +103,7 @@ def test_students(checks: List[Tuple[str, float, int]]):
             ok = 1 if (r.status_code == 200 and (r.json() or {}).get("name") == "Updated Name") else 0
         except Exception:
             ok = 0
-    checks.append(("students_put_200", 2.0, ok))
+    checks.append(("students_put_200", 0.53, ok))
 
     # 5) DELETE -> 204
     ok = 0
@@ -112,7 +113,7 @@ def test_students(checks: List[Tuple[str, float, int]]):
             ok = 1 if r.status_code == 204 else 0
         except Exception:
             ok = 0
-    checks.append(("students_delete_204", 2.0, ok))
+    checks.append(("students_delete_204", 0.53, ok))
 
 def test_subjects(checks: List[Tuple[str, float, int]]):
     sub_id = _rand_id()
@@ -125,7 +126,7 @@ def test_subjects(checks: List[Tuple[str, float, int]]):
             ok = 1 if (r.status_code == 200 and isinstance(r.json(), list)) else 0
         except Exception:
             ok = 0
-    checks.append(("subjects_get_all_200", 2.0, ok))
+    checks.append(("subjects_get_all_200", 0.53, ok))
 
     # 2) POST create -> 201
     ok = 0
@@ -141,7 +142,7 @@ def test_subjects(checks: List[Tuple[str, float, int]]):
             ok = 1 if r.status_code == 201 else 0
         except Exception:
             ok = 0
-    checks.append(("subjects_post_201", 2.0, ok))
+    checks.append(("subjects_post_201", 0.53, ok))
 
     # 3) GET by id -> 200 y mismo id
     ok = 0
@@ -151,7 +152,7 @@ def test_subjects(checks: List[Tuple[str, float, int]]):
             ok = 1 if (r.status_code == 200 and (r.json() or {}).get("id") == sub_id) else 0
         except Exception:
             ok = 0
-    checks.append(("subjects_get_id_200", 2.0, ok))
+    checks.append(("subjects_get_id_200", 0.53, ok))
 
     # 4) PUT update -> 200 y nombre actualizado
     ok = 0
@@ -163,7 +164,7 @@ def test_subjects(checks: List[Tuple[str, float, int]]):
             ok = 1 if (r.status_code == 200 and str(body.get("name","")).startswith("Álgebra Lineal")) else 0
         except Exception:
             ok = 0
-    checks.append(("subjects_put_200", 2.0, ok))
+    checks.append(("subjects_put_200", 0.53, ok))
 
     # 5) DELETE -> 204
     ok = 0
@@ -173,7 +174,136 @@ def test_subjects(checks: List[Tuple[str, float, int]]):
             ok = 1 if r.status_code == 204 else 0
         except Exception:
             ok = 0
-    checks.append(("subjects_delete_204", 2.0, ok))
+    checks.append(("subjects_delete_204", 0.53, ok))
+
+def test_git_flow(checks: List[Tuple[str, float, int]]):
+    """Evalúa Git Flow basándose en estructura de branches y commits"""
+    import subprocess
+    
+    # 1) Verificar existencia de branch develop
+    ok = 0
+    try:
+        result = subprocess.run(['git', 'branch', '-a'], capture_output=True, text=True, timeout=5)
+        if 'develop' in result.stdout or 'origin/develop' in result.stdout:
+            ok = 1
+    except Exception:
+        ok = 0
+    checks.append(("gitflow_develop_exists", 0.88, ok))
+
+    # 2) Verificar existencia de features branches en historial
+    ok = 0
+    try:
+        result = subprocess.run(['git', 'log', '--all', '--oneline', '--grep=feature'], capture_output=True, text=True, timeout=5)
+        if len(result.stdout.strip().split('\n')) >= 3:  # Al menos 3 commits con "feature"
+            ok = 1
+    except Exception:
+        try:
+            # Alternativa: buscar en branch names
+            result = subprocess.run(['git', 'branch', '-a'], capture_output=True, text=True, timeout=5)
+            feature_count = result.stdout.count('feature/')
+            if feature_count >= 2:  # Al menos 2 feature branches
+                ok = 1
+        except Exception:
+            ok = 0
+    checks.append(("gitflow_feature_branches", 0.88, ok))
+
+    # 3) Verificar commits organizados (más de 10 commits sugiere desarrollo estructurado)
+    ok = 0
+    try:
+        result = subprocess.run(['git', 'rev-list', '--count', 'HEAD'], capture_output=True, text=True, timeout=5)
+        commit_count = int(result.stdout.strip())
+        if commit_count >= 10:
+            ok = 1
+    except Exception:
+        ok = 0
+    checks.append(("gitflow_structured_commits", 0.88, ok))
+
+def test_enrollments(checks: List[Tuple[str, float, int]]):
+    enr_id = _rand_id()
+    student_id = 1  # Asumimos que existe
+    subject_id = 1  # Asumimos que existe
+
+    # 1) GET /api/enrollments -> 200 lista
+    ok = 0
+    if requests is not None:
+        try:
+            r = requests.get(API_ENROLLMENTS, timeout=10)
+            ok = 1 if (r.status_code == 200 and isinstance(r.json(), list)) else 0
+        except Exception:
+            ok = 0
+    checks.append(("enrollments_get_all_200", 0.52, ok))
+
+    # 2) POST create -> 201
+    ok = 0
+    if requests is not None:
+        payload = {
+            "id": enr_id,
+            "studentId": student_id,
+            "subjectId": subject_id,
+            "enrollmentDate": "2024-10-01",
+            "status": "ACTIVE"
+        }
+        try:
+            r = requests.post(API_ENROLLMENTS, json=payload, timeout=10)
+            ok = 1 if r.status_code == 201 else 0
+        except Exception:
+            ok = 0
+    checks.append(("enrollments_post_201", 0.52, ok))
+
+    # 3) GET by id -> 200 y mismo id
+    ok = 0
+    if requests is not None:
+        try:
+            r = requests.get(f"{API_ENROLLMENTS}/{enr_id}", timeout=10)
+            ok = 1 if (r.status_code == 200 and (r.json() or {}).get("id") == enr_id) else 0
+        except Exception:
+            ok = 0
+    checks.append(("enrollments_get_id_200", 0.52, ok))
+
+    # 4) PUT update grade -> 200
+    ok = 0
+    if requests is not None:
+        try:
+            r = requests.put(f"{API_ENROLLMENTS}/{enr_id}/grade", json={"grade": 8.5}, timeout=10)
+            ok = 1 if r.status_code == 200 else 0
+        except Exception:
+            ok = 0
+    checks.append(("enrollments_put_grade_200", 0.52, ok))
+
+    # 5) GET by student -> 200 y contiene nuestro enrollment
+    ok = 0
+    if requests is not None:
+        try:
+            r = requests.get(f"{API_ENROLLMENTS}/student/{student_id}", timeout=10)
+            data = r.json() if r.status_code == 200 else []
+            ok = 1 if (r.status_code == 200 and isinstance(data, list) and any(e.get("id") == enr_id for e in data)) else 0
+        except Exception:
+            ok = 0
+    checks.append(("enrollments_get_by_student_200", 0.52, ok))
+
+def test_thunder_client_evidences(checks: List[Tuple[str, float, int]]):
+    """Evalúa la existencia de capturas de Thunder Client con nombres específicos"""
+    evidences_folder = os.path.join(os.getcwd(), "evidencias")
+    
+    # Lista de archivos requeridos (nombres exactos, case sensitive)
+    required_files = [
+        "ThunderClient_GET_Students",
+        "ThunderClient_POST_Students", 
+        "ThunderClient_GET_Subjects",
+        "ThunderClient_POST_Enrollments",
+        "ThunderClient_GET_Enrollments_Student"
+    ]
+    
+    for file_name in required_files:
+        ok = 0
+        # Verificar si existe con extensión .png o .jpg
+        png_path = os.path.join(evidences_folder, f"{file_name}.png")
+        jpg_path = os.path.join(evidences_folder, f"{file_name}.jpg")
+        
+        if os.path.exists(png_path) or os.path.exists(jpg_path):
+            ok = 1
+            
+        checks.append((f"evidence_{file_name}", 0.4, ok))
 
 # ----------------- Empaquetado CSV y salida -----------------
 def build_comentarios(checks: List[Tuple[str, float, int]], final_10: float) -> str:
@@ -195,12 +325,15 @@ def main():
             notes.append(f"No hubo respuesta en {API_STUDENTS} en {WAIT_TIMEOUT}s. Se continúa igualmente.")
 
     # Ejecutar test suites (aunque falle el servicio recogerán 0)
-    test_students(checks)
-    test_subjects(checks)
+    test_students(checks)              # 2.65 puntos (5 * 0.53)
+    test_subjects(checks)              # 2.65 puntos (5 * 0.53)
+    test_git_flow(checks)              # 2.64 puntos (3 * 0.88)  
+    test_enrollments(checks)           # 2.60 puntos (5 * 0.52)
+    test_thunder_client_evidences(checks)  # 2.00 puntos (5 * 0.4)
 
-    # Suma y normalización a /10
+    # Suma y normalización a /10 (total: 2.65 + 2.65 + 2.64 + 2.60 + 2.00 = 12.54 -> normalizar a 10)
     score_raw = sum(weight for _, weight, ok in checks if ok == 1)
-    max_score = sum(weight for _, weight, _ in checks)  # 20.0
+    max_score = sum(weight for _, weight, _ in checks)  
     final_10 = round((score_raw * 10.0) / (max_score if max_score > 0 else 1.0), 2)
 
     # Escribir resultados.csv (formato uniforme P5/P6)
