@@ -2,7 +2,8 @@ name: Evaluación automática DIS P7
 
 on:
   push:
-  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   check:
