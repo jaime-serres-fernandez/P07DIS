@@ -19,7 +19,11 @@ public class StudentController {
     public StudentController(StudentService service) {
         this.service = service;
     }
-
+    
+    @GetMapping("/test")
+    public String test() {
+    return "API is working";
+    }
     @GetMapping
     public List<Student> getAll() {
         return service.getAll();

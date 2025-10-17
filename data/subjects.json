@@ -1,5 +1,16 @@
-[
-    { "id": 1, "code": "DIS", "name": "Desarrollo e Integración de Software", "ects": 6 },
-    { "id": 2, "code": "IP", "name": "Introducción a la Programación", "ects": 6 },
-    { "id": 3, "code": "SO2", "name": "Sistemas Operativos II", "ects": 6 }
-]
+[ {
+  "id" : 1,
+  "code" : "DIS",
+  "name" : "Desarrollo e Integración de Software",
+  "ects" : 6
+}, {
+  "id" : 2,
+  "code" : "IP",
+  "name" : "Introducción a la Programación",
+  "ects" : 6
+}, {
+  "id" : 3,
+  "code" : "SO2",
+  "name" : "Sistemas Operativos II",
+  "ects" : 6
+} ]

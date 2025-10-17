@@ -23,20 +23,20 @@ public class SubjectFileRepository {
 
     @PostConstruct
     public synchronized void init() {
-        try {
-            File f = new File(filePath);
-            if (!f.exists()) {
-                f.getParentFile().mkdirs();
-                mapper.writeValue(f, new ArrayList<Subject>());
-            }
-            String json = new String(Files.readAllBytes(f.toPath()));
-            List<Subject> list = mapper.readValue(json, new TypeReference<List<Subject>>(){});
-            data.clear();
-            for (Subject s : list) data.put(s.getId(), s);
-        } catch (Exception e) {
-            throw new RuntimeException("Cannot load subjects file: " + e.getMessage(), e);
+    try {
+        File f = new File(filePath);
+        if (!f.exists()) {
+            f.getParentFile().mkdirs();
+            mapper.writeValue(f, new ArrayList<Subject>());
         }
+        String json = new String(Files.readAllBytes(f.toPath()));
+        List<Subject> list = mapper.readValue(json, new TypeReference<List<Subject>>(){});
+        data.clear();
+        for (Subject s : list) data.put(s.getId(), s);
+    } catch (Exception e) {
+        throw new RuntimeException("Cannot load subjects file: " + e.getMessage(), e);
     }
+}
 
     private synchronized void persist() {
         try {
