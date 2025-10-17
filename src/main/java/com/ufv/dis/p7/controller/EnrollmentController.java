@@ -34,7 +34,7 @@ public class EnrollmentController {
         log.info("GET /api/enrollments/{}", id);
         try {
             return ResponseEntity.ok(service.getById(id));
-        } catch (NoSuchElementException ex) {
+        } catch (IllegalStateException ex) {
             return ResponseEntity.notFound().build();
         }
     }
